@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-diag-toolkit"
+version = "0.1.0"
+description = "智能体诊断工具包：11 件只读体检算子，一条命令给 AI 应用做体检，按稳定编号出分级报告（纯标准库，零依赖）"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [{name = "ZONGYUAN-ROOT"}]
+keywords = ["agent", "diagnostic", "llm", "audit", "security", "cost", "latency"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Security",
+]
+
+[project.scripts]
+agent-diag = "agent_diag_toolkit.cli:main"
+
+[project.urls]
+Homepage = "https://www.huodouai.com/whitepaper/diagnostic-family-whitepaper-20261125.html"
+Repository = "https://github.com/tanbopiao/agent-diag-toolkit"
+
+[tool.setuptools.packages.find]
+include = ["agent_diag_toolkit*"]
