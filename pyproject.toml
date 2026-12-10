@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-diag-toolkit"
-version = "0.1.0"
-description = "智能体诊断工具包：11 件只读体检算子，一条命令给 AI 应用做体检，按稳定编号出分级报告（纯标准库，零依赖）"
+version = "0.2.0"
+description = "智能体诊断工具包：11 件只读体检算子＋MCP 服务器实测体检，一条命令给 AI 应用做体检，按稳定编号出分级报告（纯标准库，零依赖）"
 readme = "README.md"
 requires-python = ">=3.8"
 license = {text = "MIT"}
@@ -23,6 +23,7 @@ classifiers = [
 
 [project.scripts]
 agent-diag = "agent_diag_toolkit.cli:main"
+agent-diag-mcp = "agent_diag_toolkit.mcp_check:main"
 
 [project.urls]
 Homepage = "https://www.huodouai.com/whitepaper/diagnostic-family-whitepaper-20261125.html"
