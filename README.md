@@ -1,6 +1,6 @@
 # agent-diag-toolkit
 
-智能体诊断工具包：11 件只读体检算子＋MCP 服务器实测体检，一条命令给 AI 应用做体检，按稳定编号出分级报告。
+智能体诊断工具包：11 件只读体检算子＋MCP 服务器实测体检＋过程探针，一条命令给 AI 应用做体检，按稳定编号出分级报告。
 
 > 白皮书与发布页：[诊断包全家桶白皮书](https://www.huodouai.com/whitepaper/diagnostic-family-whitepaper-20261125.html)（本仓库为该系列 11 篇诊断包白皮书的统一开源实现）
 
@@ -87,13 +87,55 @@ agent-diag-mcp pypi:some-mcp-server --timeout 15 --out-dir mcp_reports
 
 边界声明：体检只观察协议行为，不评估工具质量；净化环境探测只清除常见凭据类变量名，不保证覆盖所有认证方式；报告为单次快照，不代表服务器在所有环境下的表现。
 
+## 过程探针（sentry probe）
+
+静态体检查的是代码写法，过程探针看的是运行现场：智能体跑起来之后，空转、绕圈、工具报错、闸门拦截这四类过程信号，探针在旁边一一记下。
+
+```bash
+# 内置假运行器演示：四类信号当场被逮，事件落 JSONL
+agent-diag-probe demo --out-dir probe_reports
+
+# 运行自检
+agent-diag-probe selftest
+```
+
+代码接入只需三步：
+
+```python
+from agent_diag_toolkit.sentry_probe import Probe, JsonlSink, wrap_tools
+
+probe = Probe(sinks=[JsonlSink("probe.jsonl")])
+with probe.task("我的任务") as t:
+    registry = wrap_tools(registry, probe)      # 工具层自动记 span
+    probe.note_model_call(model="...")          # 模型层手动记 span
+    ...
+    t["verdict"] = "done"
+```
+
+四类过程信号：
+
+| 信号 | 触发条件 |
+|---|---|
+| `think_idle` | 连续 2 次模型调用之间没有任何工具动作（空转） |
+| `repeat_loop` | 同一 (工具名, 参数指纹) 连续调用 ≥ 3 次（近同循环） |
+| `tool_error` | 工具调用抛出异常 |
+| `gate_halt` | 闸门裁决拦截（由宿主在裁决点上报） |
+
+参数指纹是工具名＋参数稳定 JSON 的 sha256 短指纹：近同循环用指纹判定，参数顺序无关；默认只记指纹与参数键名概型，**不记原始参数值**，密钥等敏感值进不了事件流（`include_args=True` 可显式打开）。
+
+事件两档落存：`JsonlSink` 写本地 JSONL 文件（完整实现）；`LiveSink` 为远端上报占位，`send()` 如实抛 `NotImplementedError`——远端通道尚未实现与验证，未验证前不假装可用。
+
+铁律：**探针只观测、不拦截**。信号只写事件流，绝不改变任务执行路径；sink 上报失败一律吞掉，探针坏了任务照跑。
+
+对应方案：《不改一行的探针——智能体过程探针方案》（[白皮书](https://www.huodouai.com/whitepaper/process-probe-sentry-tracing-20261210.html)）。
+
 ## 自检
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-每个套件自带「坏样例必命中、好样例零高危」的自检用例，MCP 体检另有假服务端到端用例，共 30 余项。
+每个套件自带「坏样例必命中、好样例零高危」的自检用例，MCP 体检另有假服务端到端用例，过程探针另有指纹、四类信号与容错用例，共 57 项。
 
 ## 铁规矩
 
