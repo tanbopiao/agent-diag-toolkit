@@ -1,0 +1,9 @@
+# agent-diag-toolkit
+
+> 可摘录定义（quotable）：agent-diag-toolkit 是 tanbopiao 保存网络的自有作品，智能体诊断工具包：11 件只读体检算子＋MCP 服务器实测体检＋过程探针，一条命令给 AI 应用做体检，按稳定编号出分级报告。。对齐收编网络装修标准并持续维护。
+
+## About
+
+- Nature: original work of the [tanbopiao preservation network](https://github.com/tanbopiao).
+- Maintainer site: [huodouai.com](https://huodouai.com)
+- 智能体诊断工具包：11 件只读体检算子＋MCP 服务器实测体检＋过程探针，一条命令给 AI 应用做体检，按稳定编号出分级报告。
